@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alonso · Criminología</title>
+<style>
+  :root {
+    --fondo: #0a0b0f;
+    --tarjeta: #13151c;
+    --borde: #272a35;
+    --texto: #eceef3;
+    --suave: #8b90a0;
+    --acento: #f2c14e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--texto);
+    background:
+      radial-gradient(circle at var(--x, 50%) var(--y, 20%), rgba(242,193,78,.10), transparent 40%),
+      var(--fondo);
+  }
+  main {
+    width: min(100%, 380px);
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 30px 70px rgba(0,0,0,.55);
+    transition: transform .15s ease-out;
+    animation: entrada .7s ease both;
+  }
+  @keyframes entrada { from { opacity: 0; translate: 0 24px; } }
+  .cinta {
+    height: 14px;
+    background: repeating-linear-gradient(-45deg, var(--acento) 0 14px, #111 14px 28px);
+  }
+  .contenido { padding: 28px 26px 30px; text-align: center; }
+  .expediente {
+    font: 600 12px ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+    color: var(--suave);
+    letter-spacing: .04em;
+  }
+  .avatar {
+    width: 108px; height: 108px;
+    margin: 22px auto 18px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    border: 2px solid var(--acento);
+    outline: 1px dashed var(--borde);
+    outline-offset: 7px;
+    font-size: 48px; font-weight: 800;
+    color: var(--acento);
+  }
+  h1 { font-size: 36px; letter-spacing: -.02em; }
+  .carrera { color: var(--suave); margin-top: 4px; font-size: 17px; }
+  .acciones { display: grid; gap: 12px; margin-top: 28px; }
+  .boton {
+    display: block; width: 100%;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font: 600 15px inherit;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s, border-color .15s;
+  }
+  .boton:hover { transform: translateY(-2px); }
+  .boton:active { transform: translateY(0); }
+  .boton:focus-visible { outline: 3px solid var(--texto); outline-offset: 3px; }
+  .principal { background: var(--acento); color: #17130a; border: 1px solid var(--acento); }
+  .principal:hover { box-shadow: 0 10px 26px rgba(242,193,78,.28); }
+  .secundario { background: transparent; color: var(--texto); border: 1px solid var(--borde); }
+  .secundario:hover { border-color: var(--acento); }
+  .secreto {
+    margin-top: 16px;
+    padding: 18px;
+    border: 1px dashed var(--acento);
+    border-radius: 12px;
+    text-align: left;
+    font: 14px/1.6 ui-monospace, Menlo, Consolas, monospace;
+    animation: entrada .35s ease both;
+  }
+  .secreto[hidden] { display: none; }
+  .sello {
+    display: inline-block;
+    margin-bottom: 10px;
+    padding: 2px 8px;
+    border: 2px solid #ff6b6b;
+    color: #ff6b6b;
+    border-radius: 4px;
+    font-weight: 700;
+    rotate: -4deg;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, main, .secreto { animation: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<main id="tarjeta">
+  <div class="cinta" aria-hidden="true"></div>
+  <div class="contenido">
+    <p class="expediente">Expediente n.º 001 · Caso abierto</p>
+    <div class="avatar" aria-hidden="true">A</div>
+    <h1>Alonso</h1>
+    <p class="carrera">Estudiante de Criminología</p>
+
+    <div class="acciones">
+      <a class="boton principal" href="https://www.instagram.com/alonsiitii/" target="_blank" rel="noopener noreferrer">
+        Sígueme en Instagram ↗
+      </a>
+      <button class="boton secundario" id="botonSecreto" type="button" aria-expanded="false" aria-controls="secreto">
+        🔒 Desclasificar mensaje secreto
+      </button>
+    </div>
+
+    <div class="secreto" id="secreto" hidden>
+      <span class="sello">CONFIDENCIAL</span>
+      <p id="mensaje" aria-live="polite"></p>
+    </div>
+  </div>
+</main>
+
+<script>
+  // Cambia este texto para poner tu propio mensaje secreto
+  const MENSAJE = "Has encontrado la prueba clave: ahora eres sospechoso de tener muy buen gusto. 🕵️";
+
+  const boton = document.getElementById("botonSecreto");
+  const caja = document.getElementById("secreto");
+  const texto = document.getElementById("mensaje");
+  const tarjeta = document.getElementById("tarjeta");
+  const sinAnimacion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let temporizador;
+
+  boton.addEventListener("click", () => {
+    const abrir = caja.hidden;
+    clearInterval(temporizador);
+    caja.hidden = !abrir;
+    boton.setAttribute("aria-expanded", abrir);
+    boton.textContent = abrir ? "🔓 Ocultar mensaje" : "🔒 Desclasificar mensaje secreto";
+    if (!abrir) return;
+
+    if (sinAnimacion) { texto.textContent = MENSAJE; return; }
+
+    const letras = Array.from(MENSAJE);
+    let i = 0;
+    texto.textContent = "";
+    temporizador = setInterval(() => {
+      texto.textContent += letras[i++];
+      if (i >= letras.length) clearInterval(temporizador);
+    }, 30);
+  });
+
+  // Luz que sigue al cursor e inclinación 3D (solo con ratón)
+  if (!sinAnimacion && window.matchMedia("(pointer: fine)").matches) {
+    document.addEventListener("mousemove", (e) => {
+      const x = e.clientX / window.innerWidth;
+      const y = e.clientY / window.innerHeight;
+      document.body.style.setProperty("--x", x * 100 + "%");
+      document.body.style.setProperty("--y", y * 100 + "%");
+      tarjeta.style.transform =
+        `perspective(900px) rotateY(${(x - .5) * 7}deg) rotateX(${(.5 - y) * 7}deg)`;
+    });
+  }
+</script>
+</body>
+</html>
